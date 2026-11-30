@@ -1,0 +1,7 @@
+node_modules/
+src-tauri/target/
+src-tauri/binaries/
+src-tauri/resources/web/
+src-tauri/gen/
+sidecar/build/
+sidecar/dist/

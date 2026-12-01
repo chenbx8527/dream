@@ -55,7 +55,22 @@ jobs:
 
       - name: 构建 NSIS 安装包
         working-directory: desktop
-        run: npm run tauri build
+        shell: pwsh
+        run: |
+          # NSIS 打包工具由 tauri-bundler 首次构建时从 GitHub Releases 现下，
+          # 下载偶发被截断会报 "hash mismatch of downloaded file"，重试并清缓存即可。
+          for ($i = 1; $i -le 3; $i++) {
+            Write-Host "::group::tauri build（第 $i 次尝试）"
+            npm run tauri build
+            $code = $LASTEXITCODE
+            Write-Host "::endgroup::"
+            if ($code -eq 0) { exit 0 }
+            Write-Host "第 $i 次构建失败（exit $code），清理 tauri 工具缓存后重试"
+            Remove-Item -Recurse -Force "$env:LOCALAPPDATA\tauri" -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 5
+          }
+          Write-Error "tauri build 连续 3 次失败"
+          exit 1
 
       - name: 上传安装包
         uses: actions/upload-artifact@v4

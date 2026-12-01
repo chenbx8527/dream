@@ -8,7 +8,7 @@
 
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -77,7 +77,7 @@ fn find_web_dir(app: &tauri::AppHandle) -> Option<PathBuf> {
     }
     #[cfg(debug_assertions)]
     {
-        let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
         candidates.push(manifest.join("resources").join("web"));
         candidates.push(manifest.join("..").join("..").join("web"));
     }

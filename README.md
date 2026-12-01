@@ -20,6 +20,32 @@
 
 详细操作见 **[使用教程.md](使用教程.md)**。
 
+## 桌面版（安装版）
+
+不想装 Python、不想要命令行窗口，可以直接用安装包：
+
+1. 到 [Releases](https://github.com/chenbx8527/dream/releases) 下载 `Dream_<版本>_x64-setup.exe`
+   （还没有现成的包，就按下面第 4 步自己出一个）；
+2. 双击安装（装到当前用户，不需要管理员权限）；
+3. 从开始菜单打开 **Dream**，界面和网页版完全一样；
+4. 自己出安装包（需要 Python 3.11+ / Node.js 18+ / Rust 1.77+）：
+
+```powershell
+python desktop/sidecar/build.py
+cd desktop
+npm install
+npm run tauri build
+# 产物：desktop/src-tauri/target/release/bundle/nsis/Dream_1.1.0_x64-setup.exe
+```
+
+也可以在仓库的 **Actions → Windows 安装包** 里手动点一次构建，产物在 Artifacts 里。
+
+桌面版把 Python 服务和 Tauri 外壳打包成了单个 exe：服务只监听 `127.0.0.1` 的
+随机端口，配置与会话存 `%APPDATA%\Dream\config`，日志在 `%APPDATA%\Dream\logs`。
+卸载走系统「应用和功能」，不会留后台进程。细节见 [desktop/README.md](desktop/README.md)。
+
+原来的 `启动助手.bat` 方式照旧可用——两种方式跑的是同一套服务，只是配置目录不同。
+
 ## 功能
 
 | 功能 | 说明 |

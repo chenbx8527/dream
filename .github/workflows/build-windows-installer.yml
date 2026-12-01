@@ -1,0 +1,89 @@
+name: Windows 安装包
+
+# 手动触发，或打 tag（v1.1.0 这种）时自动构建并挂到 Release 上。
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      # Windows runner 默认 cp1252，脚本里的中文输出会炸；统一用 UTF-8。
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 准备 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 准备 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 准备 Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: 缓存 Rust 依赖
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: 安装 Python 依赖（服务 + 打包工具）
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r desktop/sidecar/requirements-build.txt
+
+      - name: 打包本地服务（sidecar）
+        run: python desktop/sidecar/build.py
+
+      - name: 安装打包工具
+        working-directory: desktop
+        run: npm install
+
+      - name: 构建 NSIS 安装包
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          # NSIS 打包工具由 tauri-bundler 首次构建时从 GitHub Releases 现下，
+          # 下载偶发被截断会报 "hash mismatch of downloaded file"，重试并清缓存即可。
+          for ($i = 1; $i -le 3; $i++) {
+            Write-Host "::group::tauri build（第 $i 次尝试）"
+            npm run tauri build
+            $code = $LASTEXITCODE
+            Write-Host "::endgroup::"
+            if ($code -eq 0) { exit 0 }
+            Write-Host "第 $i 次构建失败（exit $code），清理 tauri 工具缓存后重试"
+            Remove-Item -Recurse -Force "$env:LOCALAPPDATA\tauri" -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 5
+          }
+          Write-Error "tauri build 连续 3 次失败"
+          exit 1
+
+      - name: 上传安装包
+        uses: actions/upload-artifact@v4
+        with:
+          name: dream-windows-setup
+          path: desktop/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+
+      - name: 附到 Release（仅 tag 触发）
+        if: startsWith(github.ref, 'refs/tags/')
+        working-directory: desktop/src-tauri/target/release/bundle/nsis
+        shell: bash
+        run: |
+          gh release upload "$GITHUB_REF_NAME" *.exe --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

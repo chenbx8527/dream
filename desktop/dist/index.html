@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light" />
+    <title>Dream · 雨课堂助手</title>
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --card: #ffffff;
+        --ink: #1a2233;
+        --ink-2: #3d465c;
+        --sub: #6f7889;
+        --line: #e8ecf4;
+        --primary: #2f6bff;
+        --primary-ink: #1f4fd6;
+        --primary-weak: #e9f0ff;
+        --bad: #d8322f;
+        --radius: 16px;
+        --shadow: 0 1px 2px rgba(24, 39, 75, .05), 0 24px 60px -32px rgba(24, 39, 75, .45);
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        display: flex; align-items: center; justify-content: center;
+        background: var(--bg);
+        background-image: radial-gradient(760px 420px at 50% -120px, #e6eeff 0%, rgba(230, 238, 255, 0) 72%);
+        color: var(--ink);
+        font: 14px/1.62 -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -webkit-user-select: none; user-select: none;
+        padding: 24px;
+      }
+      .card {
+        position: relative; overflow: hidden;
+        width: 400px; max-width: 100%;
+        padding: 38px 34px 30px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        text-align: center;
+        animation: rise .32s cubic-bezier(.22, .61, .36, 1);
+      }
+      @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: none; } }
+      .bar {
+        position: absolute; top: 0; left: 0; right: 0; height: 3px;
+        background: var(--primary-weak); overflow: hidden;
+      }
+      .bar::after {
+        content: ""; position: absolute; top: 0; left: -40%; width: 40%; height: 100%;
+        background: linear-gradient(90deg, rgba(47, 107, 255, 0), var(--primary), rgba(47, 107, 255, 0));
+        animation: slide 1.15s ease-in-out infinite;
+      }
+      @keyframes slide { to { left: 100%; } }
+      .logo {
+        width: 62px; height: 62px; margin: 4px auto 18px;
+        border-radius: 18px;
+        background: linear-gradient(160deg, #5b8cff, #1f4fd6 70%);
+        color: #fff; font-size: 32px; font-weight: 700;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 10px 24px -12px rgba(31, 79, 214, .85), 0 0 0 1px rgba(255, 255, 255, .18) inset;
+      }
+      h1 { margin: 0 0 7px; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+      .sub {
+        margin: 0 0 20px; color: var(--sub); font-size: 13px;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+      }
+      .spinner {
+        width: 14px; height: 14px; flex: none;
+        border: 2px solid var(--primary-weak);
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin .85s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .hint {
+        margin: 0; padding: 11px 14px; text-align: left;
+        background: #f8fafd; border: 1px solid #f0f3f9; border-radius: 12px;
+        color: var(--sub); font-size: 12.5px; line-height: 1.75;
+      }
+      .error {
+        display: none; margin-top: 14px; padding: 12px 14px; text-align: left;
+        border: 1px solid #f6cfcf; border-radius: 12px; background: #fdecec;
+        color: var(--bad); font-size: 12.5px; line-height: 1.7;
+        white-space: pre-wrap; word-break: break-word;
+      }
+      body.failed .bar::after { animation: none; opacity: 0; }
+      body.failed .spinner { display: none; }
+      body.failed .hint { display: none; }
+      body.failed .error { display: block; }
+      body.failed .sub { color: var(--bad); }
+      body.failed h1 { color: var(--ink); }
+      @media (prefers-reduced-motion: reduce) {
+        * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="bar"></div>
+      <div class="logo">雨</div>
+      <h1>Dream · 雨课堂助手</h1>
+      <p class="sub"><span class="spinner"></span><span id="sub">正在启动本地服务…</span></p>
+      <p class="hint">
+        首次启动需要准备运行环境，可能要多等几秒。<br />
+        服务只监听本机 127.0.0.1，不会对外暴露。
+      </p>
+      <div class="error" id="error"></div>
+    </div>
+    <script>
+      window.dreamFail = function (message) {
+        document.body.classList.add("failed");
+        document.getElementById("sub").textContent = "本地服务没能启动";
+        document.getElementById("error").textContent = String(message || "未知错误");
+      };
+    </script>
+  </body>
+</html>

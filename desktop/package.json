@@ -1,0 +1,15 @@
+{
+  "name": "dream-desktop",
+  "private": true,
+  "version": "1.1.0",
+  "description": "Dream · 雨课堂助手 桌面端（Tauri）",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "sidecar": "python sidecar/build.py"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

@@ -194,8 +194,10 @@ fn main() {
             if let Some(state) = handle.try_state::<BackendState>() {
                 if let Some(child) = state.child.lock().unwrap().take() {
                     let pid = child.pid();
-                    let _ = child.kill();
+                    // 先按树杀，再补一刀父进程。顺序反过来会让 PyInstaller 单文件模式
+                    // 派生的真实服务进程变成孤儿：父进程一死，taskkill /T 就找不到它了。
                     kill_tree(pid);
+                    let _ = child.kill();
                 }
             }
         }
